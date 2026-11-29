@@ -18,6 +18,11 @@
         <p>{{ product.description }}</p>
         {% if product.stock > 0 %}
             <p class="in-stock">In stock ({{ product.stock }} available)</p>
+            <form method="post" action="{% url 'store:cart_add' product.id %}" class="cart-form">
+                {% csrf_token %}
+                <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" aria-label="Quantity">
+                <button type="submit" class="btn">Add to Cart</button>
+            </form>
         {% else %}
             <p class="out-stock">Out of stock</p>
         {% endif %}

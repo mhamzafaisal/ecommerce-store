@@ -1,0 +1,56 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Your Cart{% endblock %}
+
+{% block content %}
+<h2>Shopping Cart</h2>
+
+{% if cart_items %}
+<table class="cart-table">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Total</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in cart_items %}
+        <tr>
+            <td>
+                <a href="{% url 'store:product_detail' item.product.slug %}">{{ item.product.name }}</a>
+            </td>
+            <td>${{ item.price }}</td>
+            <td>
+                <form method="post" action="{% url 'store:cart_add' item.product.id %}" class="cart-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="override" value="true">
+                    <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" aria-label="Quantity">
+                    <button type="submit" class="btn small">Update</button>
+                </form>
+            </td>
+            <td>${{ item.total_price }}</td>
+            <td>
+                <form method="post" action="{% url 'store:cart_remove' item.product.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn danger small">Remove</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="cart-summary">
+    <h3>Total: ${{ cart.get_total_price }}</h3>
+    <a class="btn" href="{% url 'store:product_list' %}">Continue Shopping</a>
+    <a class="btn success" href="#">Checkout</a>
+</div>
+
+{% else %}
+<p>Your cart is empty.</p>
+<a class="btn" href="{% url 'store:product_list' %}">Start Shopping</a>
+{% endif %}
+{% endblock %}

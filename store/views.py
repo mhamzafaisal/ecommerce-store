@@ -1,4 +1,7 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from .cart import Cart
 from .models import Category, Product
 
 
@@ -21,3 +24,31 @@ def product_list(request, category_slug=None):
 def product_detail(request, slug):
     product = get_object_or_404(Product, slug=slug)
     return render(request, 'store/product_detail.html', {'product': product})
+
+
+@require_POST
+def cart_add(request, product_id):
+    cart = Cart(request)
+    product = get_object_or_404(Product, id=product_id)
+    try:
+        quantity = int(request.POST.get('quantity', 1))
+    except ValueError:
+        quantity = 1
+    override = request.POST.get('override') == 'true'
+    cart.add(product, quantity=quantity, override=override)
+    return redirect('store:cart_detail')
+
+
+@require_POST
+def cart_remove(request, product_id):
+    cart = Cart(request)
+    product = get_object_or_404(Product, id=product_id)
+    cart.remove(product)
+    return redirect('store:cart_detail')
+
+
+def cart_detail(request):
+    cart = Cart(request)
+    # Cart length counts units, while each row represents a product.
+    cart_items = list(iter(cart))
+    return render(request, 'store/cart_detail.html', {'cart': cart, 'cart_items': cart_items})

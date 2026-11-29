@@ -43,3 +43,20 @@ a { text-decoration: none; color: inherit; }
     .layout, .detail { flex-direction: column; }
     .sidebar { width: 100%; }
 }
+
+.cart-form { display: flex; gap: 8px; align-items: center; margin: 12px 0; }
+.cart-form input[type=number] { width: 70px; padding: 7px; border: 1px solid #ccc; border-radius: 5px; }
+
+.cart-table { width: 100%; background: #fff; border-collapse: collapse; margin-top: 15px;
+              border-radius: 8px; overflow: hidden; }
+.cart-table th, .cart-table td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+.cart-table th { background: #e5e7eb; }
+
+.cart-summary { margin-top: 20px; text-align: right; }
+.cart-summary .btn { margin-left: 8px; }
+
+.btn.small { padding: 6px 10px; font-size: 13px; }
+.btn.danger { background: #dc2626; }
+.btn.danger:hover { background: #b91c1c; }
+.btn.success { background: #16a34a; }
+.btn.success:hover { background: #15803d; }

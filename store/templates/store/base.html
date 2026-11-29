@@ -12,6 +12,7 @@
         <a href="{% url 'store:product_list' %}" class="logo">My Store</a>
         <nav>
             <a href="{% url 'store:product_list' %}">Home</a>
+            <a href="{% url 'store:cart_detail' %}">Cart ({{ cart|length }})</a>
         </nav>
     </header>
 
