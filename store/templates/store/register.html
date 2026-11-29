@@ -1,0 +1,15 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="auth-box">
+    <h2>Create Account</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Register</button>
+    </form>
+    <p class="muted">Already have an account? <a href="{% url 'store:login' %}">Login</a></p>
+</div>
+{% endblock %}
