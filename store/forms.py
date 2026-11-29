@@ -2,6 +2,8 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 
+from .models import Order
+
 
 class RegisterForm(UserCreationForm):
     email = forms.EmailField(required=True)
@@ -16,3 +18,10 @@ class RegisterForm(UserCreationForm):
         if commit:
             user.save()
         return user
+
+
+class CheckoutForm(forms.ModelForm):
+    class Meta:
+        model = Order
+        fields = ['full_name', 'address', 'phone']
+        widgets = {'address': forms.Textarea(attrs={'rows': 3})}

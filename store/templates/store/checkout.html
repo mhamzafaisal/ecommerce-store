@@ -1,0 +1,26 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<h2>Checkout</h2>
+<div class="checkout-layout">
+    <div class="auth-box checkout-form">
+        <h3>Shipping Details</h3>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn success">Place Order</button>
+        </form>
+    </div>
+
+    <div class="order-summary">
+        <h3>Order Summary</h3>
+        {% for item in cart_items %}
+        <p>{{ item.quantity }} x {{ item.product.name }} <span>${{ item.total_price }}</span></p>
+        {% endfor %}
+        <hr>
+        <h3>Total: ${{ total }}</h3>
+    </div>
+</div>
+{% endblock %}

@@ -1,11 +1,13 @@
 from django.contrib import messages
 from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from .cart import Cart
-from .forms import RegisterForm
-from .models import Category, Product
+from .forms import CheckoutForm, RegisterForm
+from .models import Category, Order, OrderItem, Product
 
 
 def product_list(request, category_slug=None):
@@ -71,3 +73,72 @@ def register(request):
     else:
         form = RegisterForm()
     return render(request, 'store/register.html', {'form': form})
+
+
+@login_required
+def checkout(request):
+    cart = Cart(request)
+    original_quantity = len(cart)
+    cart_items = list(iter(cart))
+    if not cart_items:
+        messages.error(request, 'Your cart is empty.')
+        return redirect('store:product_list')
+
+    if request.method == 'POST':
+        if len(cart) < original_quantity:
+            messages.error(request, 'A product in your cart is no longer available. Please review your cart.')
+            return redirect('store:cart_detail')
+
+        form = CheckoutForm(request.POST)
+        if form.is_valid():
+            try:
+                with transaction.atomic():
+                    order = form.save(commit=False)
+                    order.user = request.user
+                    order.save()
+                    for item in sorted(cart_items, key=lambda item: item['product'].pk):
+                        cart_product = item['product']
+                        product = Product.objects.select_for_update().filter(pk=cart_product.pk).first()
+                        if product is None:
+                            raise ValueError(f'{cart_product.name} is no longer available.')
+                        if product.stock < item['quantity']:
+                            raise ValueError(f'Not enough stock for {product.name}.')
+                        OrderItem.objects.create(
+                            order=order,
+                            product=product,
+                            price=product.price,
+                            quantity=item['quantity'],
+                        )
+                        product.stock -= item['quantity']
+                        product.save(update_fields=['stock'])
+            except ValueError as error:
+                messages.error(request, str(error))
+                return redirect('store:cart_detail')
+
+            cart.clear()
+            return redirect('store:order_success', order_id=order.id)
+    else:
+        form = CheckoutForm(initial={'full_name': request.user.get_full_name()})
+
+    for item in cart_items:
+        item['price'] = item['product'].price
+        item['total_price'] = item['price'] * item['quantity']
+
+    return render(request, 'store/checkout.html', {
+        'cart': cart,
+        'cart_items': cart_items,
+        'form': form,
+        'total': sum(item['total_price'] for item in cart_items),
+    })
+
+
+@login_required
+def order_success(request, order_id):
+    order = get_object_or_404(Order, id=order_id, user=request.user)
+    return render(request, 'store/order_success.html', {'order': order})
+
+
+@login_required
+def order_history(request):
+    orders = Order.objects.filter(user=request.user).order_by('-created_at')
+    return render(request, 'store/order_history.html', {'orders': orders})

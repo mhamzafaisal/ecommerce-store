@@ -82,3 +82,17 @@ a { text-decoration: none; color: inherit; }
 @media (max-width: 700px) {
     .navbar { flex-wrap: wrap; gap: 10px; }
 }
+
+.checkout-layout { display: flex; gap: 25px; align-items: flex-start; }
+.checkout-form { flex: 1; margin: 0; max-width: none; }
+.checkout-form textarea { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px;
+                          margin-top: 4px; font: inherit; resize: vertical; }
+.order-summary { flex: 1; background: #fff; padding: 25px; border-radius: 8px;
+                 box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+.order-summary p { display: flex; justify-content: space-between; margin-bottom: 10px; }
+.order-summary hr { margin: 15px 0; border: none; border-top: 1px solid #eee; }
+.auth-box ul { margin: 10px 0 10px 20px; font-size: 15px; color: #222; }
+
+@media (max-width: 700px) {
+    .checkout-layout { flex-direction: column; align-items: stretch; }
+}

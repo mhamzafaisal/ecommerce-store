@@ -1,0 +1,27 @@
+{% extends 'store/base.html' %}
+
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+<h2>My Orders</h2>
+{% if orders %}
+<table class="cart-table">
+    <thead>
+        <tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+        {% for order in orders %}
+        <tr>
+            <td><a href="{% url 'store:order_success' order.id %}">#{{ order.id }}</a></td>
+            <td>{{ order.created_at|date:"d M Y" }}</td>
+            <td>{{ order.items.count }}</td>
+            <td>${{ order.get_total }}</td>
+            <td>{{ order.get_status_display }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>You haven't placed any orders yet.</p>
+{% endif %}
+{% endblock %}

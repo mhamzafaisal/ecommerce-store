@@ -46,7 +46,7 @@
 <div class="cart-summary">
     <h3>Total: ${{ cart.get_total_price }}</h3>
     <a class="btn" href="{% url 'store:product_list' %}">Continue Shopping</a>
-    <a class="btn success" href="#">Checkout</a>
+    <a class="btn success" href="{% url 'store:checkout' %}">Checkout</a>
 </div>
 
 {% else %}
