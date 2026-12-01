@@ -1,0 +1,11 @@
+<form method="post" action="{% url 'store:wishlist_update' product.pk %}" class="wishlist-form">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}{% if card %}#product-{{ product.pk }}{% endif %}">
+    <input type="hidden" name="saved" value="{% if product.pk in wishlist.product_ids %}0{% else %}1{% endif %}">
+    <button type="submit" class="wishlist-button {% if show_label %}button button--secondary{% else %}icon-button{% endif %}"
+            aria-label="Wishlist for {{ product.name }}"
+            {% if product.pk in wishlist.product_ids %}aria-pressed="true" title="Remove from wishlist"{% else %}aria-pressed="false" title="Save to wishlist"{% endif %}>
+        {% include 'store/partials/icon.html' with name='heart' only %}
+        {% if show_label %}Wishlist{% endif %}
+    </button>
+</form>

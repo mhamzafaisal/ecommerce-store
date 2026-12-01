@@ -1,15 +1,8 @@
-{% extends 'store/base.html' %}
+{% extends 'store/auth_base.html' %}
 
-{% block title %}Register{% endblock %}
-
-{% block content %}
-<div class="auth-box">
-    <h2>Create Account</h2>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn">Register</button>
-    </form>
-    <p class="muted">Already have an account? <a href="{% url 'store:login' %}">Login</a></p>
-</div>
+{% block title %}Create an account{% endblock %}
+{% block auth_heading %}Create an account{% endblock %}
+{% block auth_button %}Create account{% endblock %}
+{% block auth_switch %}
+    Already have an account? <a class="text-link" href="{% url 'store:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in</a>
 {% endblock %}

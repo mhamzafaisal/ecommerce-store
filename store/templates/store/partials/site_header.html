@@ -1,0 +1,74 @@
+<header class="site-header" data-site-header>
+    <div class="header-inner">
+        {% include 'store/partials/brand.html' %}
+        <nav class="primary-nav" aria-label="Store">
+            {% include 'store/partials/primary_nav_links.html' %}
+        </nav>
+        <div class="header-actions">
+            <details class="header-search" name="site-tools">
+                <summary class="header-button search-toggle" aria-label="Search products">
+                    {% include 'store/partials/icon.html' with name='search' only %}
+                    <span>Search</span>
+                </summary>
+                <div class="header-panel search-panel">
+                    <form method="get" action="{{ shop_url }}" class="site-search" role="search">
+                        {% include 'store/partials/icon.html' with name='search' only %}
+                        <input type="search" name="q" value="{{ search|default:'' }}" aria-label="Search products" placeholder="Search products" enterkeyhint="search">
+                        <button type="submit">Search</button>
+                    </form>
+                </div>
+            </details>
+            {% if user.is_authenticated %}
+                <details class="header-account" name="site-tools">
+                    <summary class="header-button" aria-label="Account menu" title="Account">
+                        {% include 'store/partials/icon.html' with name='user' only %}
+                    </summary>
+                    <div class="header-panel account-panel header-panel-links">
+                        <p>{{ user.username }}</p>
+                        <a href="{% url 'store:order_history' %}">My orders</a>
+                        <form method="post" action="{% url 'store:logout' %}">
+                            {% csrf_token %}
+                            <button type="submit">Sign out</button>
+                        </form>
+                    </div>
+                </details>
+            {% else %}
+                <a class="header-button header-account" href="{% url 'store:login' %}" aria-label="Sign in" title="Sign in">
+                    {% include 'store/partials/icon.html' with name='user' only %}
+                </a>
+            {% endif %}
+            <a class="header-button" href="{{ wishlist_url }}" aria-label="Wishlist" title="Wishlist" {% if request.path == wishlist_url %}aria-current="page"{% endif %}>
+                {% include 'store/partials/icon.html' with name='heart' only %}
+            </a>
+            {% with count=cart|length %}
+                <a class="header-button header-cart" href="{{ cart_url }}" aria-label="Cart, {{ count }} item{{ count|pluralize }}" title="Cart" data-header-cart {% if request.path == cart_url %}aria-current="page"{% endif %}>
+                    {% include 'store/partials/icon.html' with name='bag' only %}
+                    <span class="cart-count" aria-hidden="true">{{ count }}</span>
+                </a>
+            {% endwith %}
+            <details class="header-menu" name="site-tools" data-header-menu>
+                <summary class="header-button" aria-label="Store menu">
+                    <span class="menu-icon" aria-hidden="true"></span>
+                </summary>
+                <div class="header-panel menu-panel header-panel-links">
+                    <nav aria-label="Store">
+                        {% include 'store/partials/primary_nav_links.html' %}
+                    </nav>
+                    <div class="mobile-account">
+                        {% if user.is_authenticated %}
+                            <p>{{ user.username }}</p>
+                            <a href="{% url 'store:order_history' %}">My orders</a>
+                            <form method="post" action="{% url 'store:logout' %}">
+                                {% csrf_token %}
+                                <button type="submit">Sign out</button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'store:login' %}">Sign in</a>
+                            <a href="{% url 'store:register' %}">Create an account</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </details>
+        </div>
+    </div>
+</header>

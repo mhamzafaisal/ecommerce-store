@@ -1,0 +1,10 @@
+<li class="summary-line">
+    <a class="item-thumbnail" href="{% url 'store:product_detail' item.product.slug %}" aria-label="View {{ item.product.name }}">
+        {% include 'store/partials/product_photo.html' with compact=True product=item.product %}
+    </a>
+    <div>
+        <a href="{% url 'store:product_detail' item.product.slug %}">{{ item.product.name }}</a>
+        <p>Qty {{ item.quantity }}</p>
+    </div>
+    <strong>${{ line_total }}</strong>
+</li>

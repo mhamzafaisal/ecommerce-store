@@ -1,42 +1,122 @@
 {% extends 'store/base.html' %}
+{% load static store_media %}
 
-{% block title %}{% if category %}{{ category.name }}{% else %}All Products{% endif %}{% endblock %}
+{% block title %}{% if search %}Search{% elif category %}{{ category.name }}{% else %}Shop home and tech{% endif %}{% endblock %}
 
 {% block content %}
-<div class="layout">
-    <aside class="sidebar">
-        <h3>Categories</h3>
-        <ul>
-            <li><a href="{% url 'store:product_list' %}" {% if not category %}class="active"{% endif %}>All</a></li>
-            {% for c in categories %}
-            <li>
-                <a href="{% url 'store:product_list_by_category' c.slug %}"
-                   {% if category.slug == c.slug %}class="active"{% endif %}>{{ c.name }}</a>
-            </li>
-            {% endfor %}
-        </ul>
-    </aside>
-
-    <section class="products">
-        <h2>{% if category %}{{ category.name }}{% else %}All Products{% endif %}</h2>
-        <div class="grid">
-            {% for product in products %}
-            <div class="card">
-                <a href="{% url 'store:product_detail' product.slug %}">
-                    {% if product.image %}
-                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
-                    {% else %}
-                        <div class="no-image">No Image</div>
-                    {% endif %}
+<div class="shell storefront">
+    {% if show_hero %}
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="hero-copy">
+                <h1 id="hero-title"><span>Good things</span><span>for <em>every day.</em></span></h1>
+                <p>Find thoughtful essentials for a better desk setup and a cozier home.</p>
+                <a class="button button--primary hero-button" href="#catalog">
+                    Shop the collection
+                    {% include 'store/partials/icon.html' with name='arrow-right' only %}
                 </a>
-                <h4>{{ product.name }}</h4>
-                <p class="price">${{ product.price }}</p>
-                <a class="btn" href="{% url 'store:product_detail' product.slug %}">View Details</a>
+                <a class="text-link hero-feature" href="{% url 'store:product_detail' 'calder-3-seat-sofa' %}">Explore the Calder Sofa</a>
             </div>
-            {% empty %}
-            <p>No products found.</p>
-            {% endfor %}
+            <div class="hero-media">
+                <img src="{% static 'store/images/hero.webp' %}"
+                     srcset="{% static 'store/images/hero-small.webp' %} 800w, {% static 'store/images/hero.webp' %} 1500w"
+                     sizes="(max-width: 720px) 93vw, 50vw"
+                     alt="A sunlit living room with plants, woven textures, and warm wood furniture"
+                     width="1500" height="1125" fetchpriority="high">
+            </div>
+        </section>
+    {% endif %}
+
+    {% if category %}
+        {% url 'store:product_list_by_category' category.slug as catalog_url %}
+    {% else %}
+        {% url 'store:product_list' as catalog_url %}
+    {% endif %}
+    <section class="catalog{% if show_hero %} catalog--home{% endif %}" id="catalog" aria-labelledby="catalog-title">
+        <header class="catalog-heading">
+            {% if show_hero %}
+                <h2 id="catalog-title">Shop the collection</h2>
+            {% elif search %}
+                <h1 id="catalog-title">Results for “{{ search }}”</h1>
+            {% elif category %}
+                <h1 id="catalog-title">{{ category.name }}</h1>
+            {% else %}
+                <h1 id="catalog-title">All products</h1>
+            {% endif %}
+            <div class="catalog-meta">
+                {% if filters_active %}<a class="text-link" href="{{ catalog_url }}#catalog">Clear filters</a>{% endif %}
+                <span>{{ page_obj.paginator.count }} product{{ page_obj.paginator.count|pluralize }}</span>
+            </div>
+        </header>
+
+        <div class="catalog-toolbar">
+            <nav class="category-tabs" aria-label="Product categories">
+                <a href="{% url 'store:product_list' %}{% querystring page=None %}#catalog" {% if not category %}aria-current="page"{% endif %}>All products</a>
+                {% for item in categories %}
+                    <a href="{% url 'store:product_list_by_category' item.slug %}{% querystring page=None %}#catalog" {% if category.pk == item.pk %}aria-current="page"{% endif %}>{{ item.name }}</a>
+                {% endfor %}
+            </nav>
+            <form method="get" action="{{ catalog_url }}#catalog" class="catalog-filters" data-catalog-filters>
+                {% if search %}<input type="hidden" name="q" value="{{ search }}">{% endif %}
+                <label class="stock-filter"><input type="checkbox" name="in_stock" value="1" {% if in_stock %}checked{% endif %}> In stock</label>
+                <label class="sort-filter">
+                    <span>Sort by</span>
+                    <select name="sort">
+                        {% for value, label in sort_options %}
+                            <option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    {% include 'store/partials/icon.html' with name='chevron-down' only %}
+                </label>
+                <button type="submit" class="button button--small button--secondary" data-filter-submit>Apply</button>
+            </form>
         </div>
+
+        {% if products %}
+            <div class="product-grid">
+                {% for product in products %}
+                    {% include 'store/partials/product_card.html' %}
+                {% endfor %}
+            </div>
+        {% else %}
+            {% if filters_active %}
+                {% include 'store/partials/empty_state.html' with icon='search' heading='No matching products' description='Try a different search or clear your filters.' link=catalog_url link_label='Clear filters' %}
+            {% else %}
+                {% url 'store:product_list' as shop_url %}
+                {% include 'store/partials/empty_state.html' with icon='box' heading='No products here yet' description='New products will appear here when they are added.' link=shop_url link_label='Browse the store' %}
+            {% endif %}
+        {% endif %}
+
+        {% if page_obj.has_other_pages %}
+            <nav class="pagination" aria-label="Catalog pages">
+                {% if page_obj.has_previous %}
+                    <a class="icon-button" href="{% querystring page=page_obj.previous_page_number %}#catalog" aria-label="Previous page">
+                        {% include 'store/partials/icon.html' with name='chevron-left' only %}
+                    </a>
+                {% endif %}
+                <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                    <a class="icon-button" href="{% querystring page=page_obj.next_page_number %}#catalog" aria-label="Next page">
+                        {% include 'store/partials/icon.html' with name='chevron-right' only %}
+                    </a>
+                {% endif %}
+            </nav>
+        {% endif %}
     </section>
+
+    {% if show_hero and categories %}
+        <section class="collections" aria-labelledby="collections-title">
+            <h2 id="collections-title">Explore by category</h2>
+            <div class="collection-grid">
+                {% for collection in categories %}
+                    {% collection_photo collection as photo %}
+                    <a class="collection-card" href="{% url 'store:product_list_by_category' collection.slug %}">
+                        {% if photo %}<img src="{{ photo }}" alt="" loading="lazy">{% endif %}
+                        <span class="collection-name">{{ collection.name }}</span>
+                        <span class="collection-arrow">{% include 'store/partials/icon.html' with name='arrow-up-right' only %}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
 </div>
 {% endblock %}

@@ -3,30 +3,56 @@
 {% block title %}{{ product.name }}{% endblock %}
 
 {% block content %}
-<div class="detail">
-    <div class="detail-image">
-        {% if product.image %}
-            <img src="{{ product.image.url }}" alt="{{ product.name }}">
-        {% else %}
-            <div class="no-image">No Image</div>
-        {% endif %}
-    </div>
-    <div class="detail-info">
-        <p class="muted">{{ product.category.name }}</p>
-        <h1>{{ product.name }}</h1>
-        <p class="price">${{ product.price }}</p>
-        <p>{{ product.description }}</p>
-        {% if product.stock > 0 %}
-            <p class="in-stock">In stock ({{ product.stock }} available)</p>
-            <form method="post" action="{% url 'store:cart_add' product.id %}" class="cart-form">
-                {% csrf_token %}
-                <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" aria-label="Quantity">
-                <button type="submit" class="btn">Add to Cart</button>
-            </form>
-        {% else %}
-            <p class="out-stock">Out of stock</p>
-        {% endif %}
-        <a class="btn" href="{% url 'store:product_list' %}">&larr; Back to products</a>
-    </div>
+<div class="shell page-shell">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'store:product_list' %}#catalog">Shop</a>
+        {% include 'store/partials/icon.html' with name='chevron-right' only %}
+        <a href="{% url 'store:product_list_by_category' product.category.slug %}">{{ product.category.name }}</a>
+        {% include 'store/partials/icon.html' with name='chevron-right' only %}
+        <span aria-current="page">{{ product.name }}</span>
+    </nav>
+
+    <section class="product-detail" aria-labelledby="product-title">
+        <div class="detail-media">
+            {% include 'store/partials/product_photo.html' with eager=True %}
+        </div>
+        <div class="detail-content">
+            <a class="product-category" href="{% url 'store:product_list_by_category' product.category.slug %}">{{ product.category.name }}</a>
+            <h1 id="product-title">{{ product.name }}</h1>
+            <p class="detail-price">${{ product.price }}</p>
+            <p class="stock-status{% if not product.stock %} stock-status--empty{% endif %}">
+                {% if product.stock %}
+                    In stock · {{ product.stock }} available
+                {% else %}
+                    Sold out
+                {% endif %}
+            </p>
+            <div class="detail-description">{{ product.description|linebreaks }}</div>
+            <div class="detail-actions">
+                {% if product.stock %}
+                    <form method="post" class="add-to-cart" action="{% url 'store:cart_add' product.pk %}">
+                        {% csrf_token %}
+                        {% include 'store/partials/quantity.html' with quantity=1 %}
+                        <button type="submit" class="button button--primary">
+                            {% include 'store/partials/icon.html' with name='bag' only %}
+                            Add to cart
+                        </button>
+                    </form>
+                {% endif %}
+                {% include 'store/partials/wishlist_button.html' with show_label=True %}
+            </div>
+        </div>
+    </section>
+
+    {% if related_products %}
+        <section class="related-products" aria-labelledby="related-title">
+            <h2 id="related-title">More in {{ product.category.name }}</h2>
+            <div class="product-grid">
+                {% for related in related_products %}
+                    {% include 'store/partials/product_card.html' with product=related %}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
 </div>
 {% endblock %}

@@ -3,24 +3,47 @@
 {% block title %}Checkout{% endblock %}
 
 {% block content %}
-<h2>Checkout</h2>
-<div class="checkout-layout">
-    <div class="auth-box checkout-form">
-        <h3>Shipping Details</h3>
-        <form method="post">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit" class="btn success">Place Order</button>
-        </form>
-    </div>
+<div class="shell page-shell">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'store:cart_detail' %}">Cart</a>
+        {% include 'store/partials/icon.html' with name='chevron-right' only %}
+        <span aria-current="page">Checkout</span>
+    </nav>
+    <header class="page-heading">
+        <h1>Checkout</h1>
+    </header>
 
-    <div class="order-summary">
-        <h3>Order Summary</h3>
-        {% for item in cart_items %}
-        <p>{{ item.quantity }} x {{ item.product.name }} <span>${{ item.total_price }}</span></p>
-        {% endfor %}
-        <hr>
-        <h3>Total: ${{ total }}</h3>
+    <div class="buying-layout">
+        <section class="panel form-panel" aria-labelledby="delivery-title">
+            <h2 id="delivery-title">Delivery details</h2>
+            <form method="post" class="fields">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <fieldset class="payment-methods">
+                    <legend>Payment method</legend>
+                    {% if stripe_enabled %}
+                        <button type="submit" name="payment_method" value="stripe" class="button button--primary">
+                            {% include 'store/partials/icon.html' with name='credit-card' only %} Pay by card with Stripe
+                        </button>
+                    {% else %}
+                        <p class="payment-note">Stripe card payments are currently unavailable.</p>
+                    {% endif %}
+                    <button type="submit" name="payment_method" value="pay_on_delivery" class="button {% if stripe_enabled %}button--secondary{% else %}button--primary{% endif %}">
+                        Pay on delivery {% include 'store/partials/icon.html' with name='arrow-right' only %}
+                    </button>
+                </fieldset>
+            </form>
+        </section>
+
+        <aside class="panel order-summary" aria-labelledby="summary-title">
+            <h2 id="summary-title">Order summary</h2>
+            <ul class="summary-items">
+                {% for item in cart_items %}
+                    {% include 'store/partials/summary_item.html' with line_total=item.total_price %}
+                {% endfor %}
+            </ul>
+            <dl class="summary-total"><div><dt>Total</dt><dd>${{ total }}</dd></div></dl>
+        </aside>
     </div>
 </div>
 {% endblock %}

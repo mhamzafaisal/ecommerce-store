@@ -1,0 +1,23 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Wishlist{% endblock %}
+
+{% block content %}
+<div class="shell page-shell">
+    <header class="page-heading">
+        <h1>Your wishlist</h1>
+        {% if products %}<p>{{ products|length }} saved product{{ products|length|pluralize }}</p>{% endif %}
+    </header>
+
+    {% if products %}
+        <div class="product-grid">
+            {% for product in products %}
+                {% include 'store/partials/product_card.html' %}
+            {% endfor %}
+        </div>
+    {% else %}
+        {% url 'store:product_list' as shop_url %}
+        {% include 'store/partials/empty_state.html' with icon='heart' heading='Save something you like' description='Tap the heart on a product to keep it here for later.' link=shop_url link_label='Browse products' %}
+    {% endif %}
+</div>
+{% endblock %}

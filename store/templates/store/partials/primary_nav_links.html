@@ -1,0 +1,10 @@
+<a href="{{ shop_url }}#catalog" {% if request.resolver_match.url_name == 'product_list' %}aria-current="page"{% endif %}>
+    <span>Shop all</span>
+    {% include 'store/partials/icon.html' with name='arrow-up-right' only %}
+</a>
+{% for nav_category in categories|slice:":4" %}
+    <a href="{% url 'store:product_list_by_category' nav_category.slug %}" {% if category.pk == nav_category.pk %}aria-current="page"{% endif %}>
+        <span>{{ nav_category.name }}</span>
+        {% include 'store/partials/icon.html' with name='arrow-up-right' only %}
+    </a>
+{% endfor %}

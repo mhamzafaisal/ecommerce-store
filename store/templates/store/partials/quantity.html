@@ -1,0 +1,9 @@
+<div class="quantity-control" data-quantity-control>
+    <button type="button" aria-label="Decrease quantity" data-decrease hidden>
+        {% include 'store/partials/icon.html' with name='minus' only %}
+    </button>
+    <input type="number" name="quantity" value="{{ quantity }}" min="1" max="{{ product.stock }}" aria-label="Quantity for {{ product.name }}" required>
+    <button type="button" aria-label="Increase quantity" data-increase hidden>
+        {% include 'store/partials/icon.html' with name='plus' only %}
+    </button>
+</div>

@@ -24,4 +24,8 @@ class CheckoutForm(forms.ModelForm):
     class Meta:
         model = Order
         fields = ['full_name', 'address', 'phone']
-        widgets = {'address': forms.Textarea(attrs={'rows': 3})}
+        widgets = {
+            'full_name': forms.TextInput(attrs={'autocomplete': 'name'}),
+            'address': forms.Textarea(attrs={'rows': 3, 'autocomplete': 'street-address'}),
+            'phone': forms.TextInput(attrs={'type': 'tel', 'autocomplete': 'tel'}),
+        }

@@ -1,0 +1,29 @@
+<article class="product-card" id="product-{{ product.pk }}">
+    <div class="product-card-media">
+        <a href="{% url 'store:product_detail' product.slug %}" aria-label="View {{ product.name }}">
+            {% include 'store/partials/product_photo.html' %}
+        </a>
+        {% include 'store/partials/wishlist_button.html' with card=True %}
+        {% if not product.stock %}
+            <span class="stock-chip stock-chip--empty">Sold out</span>
+        {% elif product.stock <= 3 %}
+            <span class="stock-chip">Only {{ product.stock }} left</span>
+        {% endif %}
+    </div>
+    <div class="product-card-body">
+        <p class="product-category">{{ product.category.name }}</p>
+        <h3><a href="{% url 'store:product_detail' product.slug %}">{{ product.name }}</a></h3>
+        <div class="product-card-bottom">
+            <span class="product-price">${{ product.price }}</span>
+            {% if product.stock %}
+                <form method="post" action="{% url 'store:cart_add' product.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}#product-{{ product.pk }}">
+                    <button type="submit" class="quick-add" aria-label="Add {{ product.name }} to cart" title="Add to cart">
+                        {% include 'store/partials/icon.html' with name='plus' only %} Add
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</article>

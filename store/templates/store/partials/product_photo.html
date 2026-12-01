@@ -1,0 +1,10 @@
+{% load store_media %}
+{% product_photo product as photo %}
+{% if photo %}
+    <img class="product-photo" src="{{ photo }}" alt="{{ product.name }}" {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+{% else %}
+    <span class="photo-placeholder">
+        {% include 'store/partials/icon.html' with name='box' only %}
+        {% if not compact %}<span>Photo unavailable</span>{% endif %}
+    </span>
+{% endif %}

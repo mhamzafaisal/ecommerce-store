@@ -1,0 +1,46 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }}{% endblock %}
+{% block body_class %}product-page{% endblock %}
+
+{% block page_assets %}
+    <link rel="stylesheet" href="{% static 'store/pdp/pdp.css' %}">
+    <script type="module" src="{% static 'store/pdp/pdp.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+    <div id="product-page"></div>
+    {{ pdp_config|json_script:"product-page-data" }}
+    <noscript>
+        <div class="pdp-shell py-12">
+            <h1 class="text-3xl font-bold">{{ product.name }}</h1>
+            <p>{{ product.description }}</p>
+            <p>${{ product.price }}</p>
+            <form method="post" action="{% url 'store:cart_add' product.pk %}">
+                {% csrf_token %}
+                <button type="submit">Add to Cart</button>
+            </form>
+            <a href="{% url 'store:product_list' %}">Browse the store</a>
+        </div>
+    </noscript>
+{% endblock %}
+
+{% block footer_brand_links %}
+    <div class="footer-socials">
+        <a href="https://www.instagram.com/explore/tags/livingroom/" aria-label="Living room inspiration on Instagram">
+            {% include 'store/partials/icon.html' with name='instagram' only %}
+        </a>
+        <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri|urlencode:'' }}" aria-label="Share {{ store_name }} on Facebook">
+            {% include 'store/partials/icon.html' with name='facebook' only %}
+        </a>
+    </div>
+{% endblock %}
+
+{% block footer_links %}
+    <nav class="footer-links" aria-label="Product help" data-product-help hidden>
+        <h2>Product help</h2>
+        <a href="#shipping">Shipping and returns</a>
+        <a href="#warranty">Warranty</a>
+    </nav>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% load static %}
+<a class="brand" href="{% url 'store:product_list' %}" aria-label="{{ store_name }} home">
+    <img class="brand-mark" src="{% static 'store/brand-mark.svg' %}" width="36" height="36" alt="">
+    <span>{{ store_name }}</span>
+</a>
